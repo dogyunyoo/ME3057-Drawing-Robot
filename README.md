@@ -77,9 +77,9 @@ python analyze.py               # tables and plots in results/
 To retrain the model: `python train_mnist.py` (results will differ slightly from the fixed model).
 
 ## Credits
-- **Dogyun Yoo:** robot code and calibration, AI scoring pipeline, experiment runs, video editing
-- **Youssef Seif:** slides, script, interactive simulator
-- **Palmer Epps:** hardware setup and testing, narration
+- **Dogyun Yoo:** robot assembly and hardware setup, robot control code and calibration, AI scoring pipeline, experiment runs, video editing
+- **Youssef Seif:** data analysis and result plots, slides, script, interactive simulator
+- **Palmer Epps:** early robot testing, reference test code, help with final hardware setup, narration
 - **AI assistance:** We used Claude to help write the MATLAB robot code and the Python scoring code, and ChatGPT to organize the data and prepare the slides, narration and simulator.
 
 **References and tools:** Arduino Engineering Kit Rev2 Drawing Robot project (MathWorks/Arduino); MATLAB; MNIST (LeCun, Cortes and Burges); PyTorch; OpenCV.
