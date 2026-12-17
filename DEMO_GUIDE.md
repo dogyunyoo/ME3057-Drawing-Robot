@@ -9,12 +9,20 @@ The robot draws the digits 0–9 on the whiteboard (about 2.5 min at the default
 - A USB cable and a charged 18650 battery in the robot
 
 ## Setup (once per laptop)
-1. In MATLAB, run `arduinosetup` and connect the board over **USB** (it uploads the libraries the kit needs). You only need to do this again if you change the connection type or libraries.
-2. Add the Drawing Robot curriculum folder to the MATLAB path, for example:
+1. **Install the add-ons** (MATLAB → Home → Add-Ons → Get Add-Ons):
+   - **MATLAB Support Package for Arduino Hardware**
+   - **Arduino Engineering Kit Rev2** support package (contains the Drawing Robot project files)
+2. **Program the board:** plug in USB, switch the battery on, and type `arduinosetup` in MATLAB.
+   - Connection type: **USB**
+   - Board: **Nano33IoT**, Port: the COM port that appears (ours was COM4)
+   - In *Select libraries to be included in the server*, make sure **MotorCarrier** is checked (the motors, encoders and servo all go through it). Leave the default libraries checked too.
+   - Click **Program** and wait for it to finish, then test the connection.
+   You only need to do this again if you change the connection type or the libraries. If MATLAB later says "Cannot detect Arduino hardware", run `arduinosetup` again.
+3. Add the Drawing Robot curriculum folder to the MATLAB path, for example:
    ```matlab
    addpath(genpath('C:\ProgramData\MATLAB\SupportPackages\R2025b\3P.instrset\aekrev2projectfiles.instrset\DrawingRobot'))
    ```
-3. Set MATLAB's current folder to this repository's `matlab` folder.
+4. Set MATLAB's current folder to this repository's `matlab` folder.
 
 ## Before the first run: check the geometry (important)
 The code computes every move from three measured lengths. If they do not match the real setup, the digits come out distorted, or the robot pulls the strings too far.
