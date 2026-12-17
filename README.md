@@ -42,6 +42,16 @@ A cable-driven drawing robot (Arduino Engineering Kit Rev2) can write numbers on
 
 ![Score vs time](docs/Score_vs_time.png)
 
+## Engineering fixes along the way
+| Problem | What we found | Fix |
+|---|---|---|
+| A motor ran away and unwound its string | The red/black wires of a motor were reversed, so a positive command made its encoder count down and the position control pushed the wrong way | `wiringCheck.m`: both motors must count **positive** for a positive command; swapped the wires, then confirmed with `pidCheck.m` |
+| MATLAB said "Done" but nothing moved; the servo only twitched | The motors and servo run only on the 18650 battery; USB powers the board alone | Battery check added to the demo guide (USB also charges the battery slowly) |
+| The robot bounced off the board each time the pen went down | The servo snapped to full depth: the marker hit the board fast (large impulse) and then kept pushing the hanging robot away | `servoRamp.m` lowers the pen in 15 small steps over 0.6 s (pen-up stays fast), and `markerTest.m` set the shallowest depth that still draws a dark line |
+| Drawings came out about 14% too wide | An 8 cm square drew about 9 cm wide but 8 cm tall over 3 runs (mean width gain 1.145). Likely the body tilting as it moves sideways (the curriculum model treats the robot as a point) | Fixed width correction `xScale = 0.873` in `drawCorrection.m`, measured once from the mean and not re-tuned after each run |
+| Hand-held photos were all at different angles | No tripod in the lab | Every photo is straightened using the four tape corners (`auto_corners.py`) |
+| Grey ghosting from erasing was read as ink | The adaptive threshold picked up erased marker residue | Ink must also be truly dark (below 60% of the board's median brightness) in `common.py` |
+
 ## Limitations
 - 3 boards per setting and one digit size (3 cm). The useful quantity is likely the radius relative to digit size (4 mm ≈ 13% of the digit height).
 - The AI score is a proxy for human readability; it was not compared with human readers.
