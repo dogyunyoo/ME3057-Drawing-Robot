@@ -51,7 +51,8 @@ Fix the servo pen-down drag, test 6 mm, and compare the AI with human readers.
 ## Repository
 ```
 matlab/     Robot control, calibration and experiment scripts (MATLAB)
-  runDemo.m          Draw 0–9 once (demo, no logging)  ← start here
+  runDemo.m          Demo: asks for a radius, draws 0–9  ← start here
+  drawSquareTest.m   Draws an 8 cm square (size check)
   runExperiment.m    The 12-board experiment with logging
   drawDigitsTrial.m  Draws the digits at a given radius and times them
   trial_log.csv      Raw times for every board

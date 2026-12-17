@@ -10,8 +10,8 @@
 clearvars; close all;
 
 % ---------------- settings (edit these) ----------------
-Base      = 1.02;          % m, distance between the two pulleys (measured)
-center    = [0.51 0.53];   % m, square center: x right of left pulley, y down
+load RobotGeometry.mat Base   % m, distance between the two pulleys (measured, 1.02 m in our setup)
+center    = [Base/2 0.53];   % m, square center: x right of left pulley, y down
 side      = 0.08;          % m, square side length (8 cm)
 step      = 0.005;         % m, point spacing along each edge (straighter lines)
 ipAddress = '';            % '' = USB / last saved setup; WiFi: '172.20.10.2'
@@ -27,7 +27,6 @@ for f = {'homePosition', 'xyToRadians', 'moveToRadians'}
         error('Curriculum function %s not found on the MATLAB path.', f{1});
     end
 end
-save RobotGeometry.mat Base          % keep the saved geometry in sync
 
 % --- Square corners, then extra points along each edge ------------------
 h = side / 2;

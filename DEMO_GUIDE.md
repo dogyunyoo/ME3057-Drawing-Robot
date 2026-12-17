@@ -16,24 +16,48 @@ The robot draws the digits 0–9 on the whiteboard (about 2.5 min at the default
    ```
 3. Set MATLAB's current folder to this repository's `matlab` folder.
 
+## Before the first run: check the geometry (important)
+The code computes every move from three measured lengths. If they do not match the real setup, the digits come out distorted, or the robot pulls the strings too far.
+
+| Length | Saved value | How to measure | Where it is stored |
+|---|---|---|---|
+| **Base** | **1.02 m** | Straight-line distance between the two pulleys (center to center) | `RobotGeometry.mat` |
+| **L1** | **0.63 m** | Left string length, from the left pulley to the robot's spool, with the robot at HOME | `HomeLengths.mat` |
+| **L2** | **0.65 m** | Right string length, from the right pulley to the robot's spool, with the robot at HOME | `HomeLengths.mat` |
+
+1. Measure all three with a tape measure (in **meters**).
+2. If L1 or L2 differ by more than about 1 cm: run `runDemo`, answer **n** at the HOME question, and type the new values. They are saved for next time.
+3. If Base differs: in the MATLAB Command Window type
+   ```matlab
+   Base = 1.02;             % your measured value in meters
+   save RobotGeometry.mat Base
+   xLim = Base/2 + [-0.15 0.15]; yLim = [0.45 0.62];
+   save WhiteboardLimits.mat xLim yLim
+   ```
+   (the second part keeps the drawing area centered between the pulleys).
+4. Run `drawSquareTest` once. It should draw a square about 8 cm × 8 cm. If it does, the geometry is right.
+
 ## Every time you run the demo
 1. **Battery ON.** The motors and servo run only on the battery. USB powers the board but nothing will move without the battery. The board charges the battery slowly while USB is plugged in.
-2. **Robot at HOME.** The robot should hang at its HOME mark (where it stops after every run). The saved string lengths are L1 = 0.63 m and L2 = 0.65 m (pulley to spool).
+2. **Robot at HOME.** The robot should hang at its HOME mark (where it stops after every run), so the strings match the saved L1 and L2 (see above). If someone moved the robot by hand, measure L1 and L2 again.
 3. **Erase the board** inside the tape frame and take the marker cap off.
 4. In MATLAB, run:
    ```matlab
    runDemo
    ```
    - `Robot at HOME? ... Enter = use them` → press **Enter**
+   - `Radius in mm [Enter = 4, q = quit]` → type **2, 4, 8 or 16** (or just Enter for 4)
    - `Press Enter to start` → press **Enter**
-5. The robot draws 0–9 and returns HOME. To change the speed/detail, edit `radius_mm` at the top of `runDemo.m`:
+5. The robot draws 0–9 and returns HOME. Erase the board, then pick another radius to compare, or type **q** to finish. No need to reconnect between drawings.
 
-| `radius_mm` | Time | Result |
+| Radius | Time | Result |
 |---|---|---|
-| 2 | ~3.7 min | Most detail |
-| **4 (default)** | **~2.6 min** | **Same readability as 2 mm, 30% faster** |
-| 8 | ~1.9 min | Digits start to look boxy |
-| 16 | ~1.4 min | Digits fall apart (good to show the trade-off) |
+| 2 mm | ~3.7 min | Most detail |
+| **4 mm (default)** | **~2.6 min** | **Same readability as 2 mm, 30% faster** |
+| 8 mm | ~1.9 min | Digits start to look boxy |
+| 16 mm | ~1.4 min | Digits fall apart (good to show the trade-off) |
+
+A good classroom sequence: draw 16 mm first (fast but unreadable), then 4 mm (fast and readable).
 
 ## Stopping
 - Press **Ctrl+C**, then type `stopRobot` in the Command Window to hold the motors.
@@ -50,8 +74,22 @@ The robot draws the digits 0–9 on the whiteboard (about 2.5 min at the default
 | "Cannot detect Arduino hardware" | Run `arduinosetup` again over USB. |
 | Small dashes at the start of strokes | Known limitation: the servo drags the marker sideways when it lowers the pen. |
 
-## Geometry used (if the robot is re-hung)
-- Distance between the two pulleys (Base): **1.02 m** (`RobotGeometry.mat`)
-- Drawing area: x 0.36–0.66 m, y 0.45–0.62 m from the left pulley (`WhiteboardLimits.mat`)
-- If the pulleys or HOME position change, measure L1 and L2 again (answer `n` at the HOME prompt) and run `drawSquareTest` to check the size.
+## Other scripts in the `matlab` folder
+| Script | What it does | When to use it |
+|---|---|---|
+| `runDemo.m` | Draws 0–9 at the radius you choose, repeatable | **The demo** |
+| `drawSquareTest.m` | Draws an 8 cm square and returns HOME (about 1 min) | Quick check that size and shape are right |
+| `markerTest.m` | Moves only the servo; type values to find where the marker touches, Enter saves | If the marker misses the board or presses too hard |
+| `servoRamp.m` | Lowers the marker in 15 small steps (0.6 s) instead of one jump | Used automatically when drawing, so the robot is not pushed off the board |
+| `wiringCheck.m` | Spins each motor briefly and checks the encoder sign | After touching any motor wires |
+| `pidCheck.m` | Moves each motor to a target and back | If the motion looks unstable |
+| `stopRobot.m` | Holds both motors where they are | After Ctrl+C |
+| `previewDigits.m` | Plots the simplified paths for each radius (no robot needed) | To show what the radius does |
+| `runExperiment.m` | The recorded 12-board experiment with logging | **Not needed for the demo.** It writes to `trial_log.csv`, which holds our results |
 
+## Scoring a board with the AI (optional)
+The Python code reads a photo of the board and scores each digit (`python` folder, Python 3.10+).
+1. `pip install -r requirements.txt` (once)
+2. Take a photo of the board from the front with all four tape corners visible, and save it in `python/data/photos/` with a name like `R04_T4.jpg` (R + radius + _T + any number).
+3. Find the tape corners: `python auto_corners.py data/photos --width_mm 273 --height_mm 193.5` (inner tape frame size in mm). If a photo fails, click its corners with `python calibrate_camera.py data/photos --width_mm 273 --height_mm 193.5`.
+4. Score: `python score_photos.py`. Each board gets an image in `results/debug/` with a green (correct) or red (wrong) box around every digit and the AI's confidence, plus the 28×28 images the AI actually saw. The numbers are in `results/results_digits.csv`.
