@@ -46,9 +46,10 @@ A cable-driven drawing robot (Arduino Engineering Kit Rev2) can write numbers on
 - 3 boards per setting and one digit size (3 cm). The useful quantity is likely the radius relative to digit size (4 mm ≈ 13% of the digit height).
 - The AI score is a proxy for human readability; it was not compared with human readers.
 - Photos were taken by hand and straightened in software.
+- The robot draws the 20 strokes in the order the curriculum's image-tracing function finds them (left to right by column), not digit by digit. Several digits are split into 2–4 pieces, and the middle bar of the 8 is drawn last. Each extra piece adds a pen-down (and a servo dash) plus pen-up travel. The simulator shows an idealized version: digits in order, with straight moves.
 
 ## Next steps
-Fix the servo pen-down drag, test 6 mm, and compare the AI with human readers.
+Fix the servo pen-down drag, reorder the strokes digit by digit (nearest-first) and join small pieces to cut travel time and pen-downs, test 6 mm, and compare the AI with human readers.
 
 ## Repository
 ```
