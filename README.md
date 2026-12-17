@@ -1,0 +1,85 @@
+# How Fast Can a Robot Write? — AI-Scored Drawing Robot
+
+**ME 3057 Experimental Methods · Georgia Tech · Fall 2026**
+Team: Youssef Seif, Dogyun Yoo, Palmer Epps
+
+📺 **Video:** https://youtu.be/hiAPoKNiN9Q
+
+![Thumbnail](docs/thumbnail.png)
+
+## Question
+A cable-driven drawing robot (Arduino Engineering Kit Rev2) can write numbers on a whiteboard, for example in a classroom with no projector. The robot draws each digit by connecting points along its outline. A **path-simplification radius** removes points closer together than the radius: fewer points means a faster drawing, but less detail.
+
+**How much detail can the robot skip to draw faster before the digits stop being readable?**
+
+## Method
+| | |
+|---|---|
+| **Changed** | Radius: 2, 4, 8, 16 mm |
+| **Measured** | Drawing time (MATLAB timer), digits read correctly, AI score for the intended digit (0 to 1) |
+| **Kept the same** | Digit height (about 3 cm), motor PID gains, marker, starting position, the same 10 digits (0–9) |
+| **Repeats** | 3 boards per radius, 12 boards, order shuffled within each round (randomized blocks), plus 2 pilot boards |
+
+1. MATLAB drew 0–9 on the whiteboard and logged the time (`matlab/runExperiment.m`).
+2. Each board was photographed by hand; the four inner corners of the blue tape frame were used to straighten every photo (`python/auto_corners.py`).
+3. A small CNN trained on MNIST (98.3% test accuracy) read each of the 120 digits (`python/score_photos.py`).
+
+![Paths by radius](docs/preview_radius_1p05.png)
+
+## Results
+| Radius | Digits read correctly | Mean AI score | Mean time per board |
+|---|---|---|---|
+| 2 mm | 21/30 (70%) | 0.72 | 222 s |
+| **4 mm** | **22/30 (73%)** | **0.69** | **156 s (30% faster)** |
+| 8 mm | 18/30 (60%) | 0.57 | 114 s |
+| 16 mm | 4/30 (13%) | 0.16 | 87 s |
+
+- **4 mm read as well as 2 mm and finished about 66 s (30%) sooner.** Times were very consistent (SD about 2 s).
+- No board passed our strict rule (all 10 digits correct and mean AI score ≥ 0.9).
+- At 2 and 4 mm, **every mistake was a 1, 6 or 9**. Cause: when the servo lowers the pen, the marker drags sideways and leaves a short dash at the start of each stroke. Inside a 6 or 9 the dash looks like a second loop, so the AI reads an 8. Every board has the same 20 strokes, so this affected all settings equally and the comparison is still fair.
+
+![Score vs time](docs/Score_vs_time.png)
+
+## Limitations
+- 3 boards per setting and one digit size (3 cm). The useful quantity is likely the radius relative to digit size (4 mm ≈ 13% of the digit height).
+- The AI score is a proxy for human readability; it was not compared with human readers.
+- Photos were taken by hand and straightened in software.
+
+## Next steps
+Fix the servo pen-down drag, test 6 mm, and compare the AI with human readers.
+
+## Repository
+```
+matlab/     Robot control, calibration and experiment scripts (MATLAB)
+  runDemo.m          Draw 0–9 once (demo, no logging)  ← start here
+  runExperiment.m    The 12-board experiment with logging
+  drawDigitsTrial.m  Draws the digits at a given radius and times them
+  trial_log.csv      Raw times for every board
+python/     AI scoring (PyTorch, OpenCV)
+  model/             Trained MNIST CNN used for all scores (kept fixed)
+  data/photos/       The 12 board photos + tape-corner files
+  results/           Per-digit scores and annotated images
+simulator/  Interactive web simulator (open index.html)
+docs/       Figures
+DEMO_GUIDE.md   Step-by-step guide to run the robot
+```
+
+## Running it
+**Robot (MATLAB R2025b):** needs the MATLAB Support Package for Arduino Hardware and the Arduino Engineering Kit Rev2 **Drawing Robot** project files on the MATLAB path. The curriculum functions (`xyToRadians`, `moveToRadians`, `transformPixelsToMeters`, `reduceSegment`, `imageToPixelSegments`) come from that kit and are not included here. See [DEMO_GUIDE.md](DEMO_GUIDE.md).
+
+**Scoring (Python 3.10+):**
+```bash
+cd python
+pip install -r requirements.txt
+python score_photos.py          # uses data/photos and data/photos/corners
+python analyze.py               # tables and plots in results/
+```
+To retrain the model: `python train_mnist.py` (results will differ slightly from the fixed model).
+
+## Credits
+- **Dogyun Yoo:** robot code and calibration, AI scoring pipeline, experiment runs, video editing
+- **Youssef Seif:** slides, script, interactive simulator
+- **Palmer Epps:** hardware setup and testing, narration
+- **AI assistance:** We used Claude to help write the MATLAB robot code and the Python scoring code, and ChatGPT to organize the data and prepare the slides, narration and simulator.
+
+**References and tools:** Arduino Engineering Kit Rev2 Drawing Robot project (MathWorks/Arduino); MATLAB; MNIST (LeCun, Cortes and Burges); PyTorch; OpenCV.

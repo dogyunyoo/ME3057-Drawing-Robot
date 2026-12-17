@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+python/data/mnist/
+python/data/photos/corners/*_check.jpg
+# MATLAB
+*.asv
+*.autosave
+slprj/
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,11 @@
+{
+  "data": "MNIST",
+  "seed": 3057,
+  "epochs": 4,
+  "test_accuracy": 0.9825,
+  "n_train": 60000,
+  "n_test": 10000,
+  "torch": "2.14.1+cpu",
+  "python": "3.10.1",
+  "created": "2026-12-08 00:22"
+}
