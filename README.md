@@ -3,7 +3,9 @@
 **ME 3057 Experimental Methods · Georgia Tech · Fall 2026**
 Team: Youssef Seif, Dogyun Yoo, Palmer Epps
 
-📺 **Video:** https://youtu.be/hiAPoKNiN9Q
+📺 **Video:** https://youtu.be/hiAPoKNiN9Q  
+🕹️ **Interactive simulator:** https://dogyunyoo.github.io/ME3057-Drawing-Robot/simulator/  
+🛠️ **Run the robot:** see [DEMO_GUIDE.md](DEMO_GUIDE.md)
 
 ![Thumbnail](docs/thumbnail.png)
 
@@ -60,7 +62,7 @@ python/     AI scoring (PyTorch, OpenCV)
   model/             Trained MNIST CNN used for all scores (kept fixed)
   data/photos/       The 12 board photos + tape-corner files
   results/           Per-digit scores and annotated images
-simulator/  Interactive web simulator (open index.html)
+simulator/  Interactive web simulator (live link above, or open index.html)
 docs/       Figures
 DEMO_GUIDE.md   Step-by-step guide to run the robot
 ```
