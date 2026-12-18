@@ -1,7 +1,9 @@
 # How Fast Can a Robot Write? — AI-Scored Drawing Robot
 
-**ME 3057 Experimental Methods · Georgia Tech · Fall 2026**
+**Test Engineering Project · ME 3057 Experimental Methods · Georgia Tech · Fall 2026**  
 Team: Youssef Seif, Dogyun Yoo, Palmer Epps
+
+An open-ended final project: we chose our own test question, then designed, ran and analyzed the experiment, and presented it as an educational video for prospective engineering students.
 
 📺 **Video:** https://youtu.be/hiAPoKNiN9Q  
 🕹️ **Interactive simulator:** https://dogyunyoo.github.io/ME3057-Drawing-Robot/simulator/  
@@ -15,7 +17,7 @@ A cable-driven drawing robot (Arduino Engineering Kit Rev2) can write numbers on
 **How much detail can the robot skip to draw faster before the digits stop being readable?**
 
 ## Method
-| | |
+| Variable | Details |
 |---|---|
 | **Changed** | Radius: 2, 4, 8, 16 mm |
 | **Measured** | Drawing time (MATLAB timer), digits read correctly, AI score for the intended digit (0 to 1) |
