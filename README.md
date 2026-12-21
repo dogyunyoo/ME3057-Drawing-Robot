@@ -31,18 +31,27 @@ A cable-driven drawing robot (Arduino Engineering Kit Rev2) can write numbers on
 ![Paths by radius](docs/preview_radius_1p05.png)
 
 ## Results
-| Radius | Digits read correctly | Mean AI score | Mean time per board |
-|---|---|---|---|
-| 2 mm | 21/30 (70%) | 0.72 | 222 s |
-| **4 mm** | **22/30 (73%)** | **0.69** | **156 s (30% faster)** |
-| 8 mm | 18/30 (60%) | 0.57 | 114 s |
-| 16 mm | 4/30 (13%) | 0.16 | 87 s |
+| Radius | Digits read correctly | 95% CI (Wilson) | Mean AI score | Mean time per board |
+|---|---|---|---|---|
+| 2 mm | 21/30 (70%) | 52–83% | 0.72 | 222 s |
+| **4 mm** | **22/30 (73%)** | **56–86%** | **0.69** | **156 s (30% faster)** |
+| 8 mm | 18/30 (60%) | 42–75% | 0.57 | 114 s |
+| 16 mm | 4/30 (13%) | 5–30% | 0.16 | 87 s |
 
 - **4 mm read as well as 2 mm and finished about 66 s (30%) sooner.** Times were very consistent (SD about 2 s).
+- **Uncertainty:** with 30 digits per setting, the accuracy differences between 2, 4 and 8 mm are **not statistically significant** (Fisher's exact test: 2 vs 4 mm p = 1.0, 4 vs 8 mm p = 0.41). Only 16 mm is clearly worse (8 vs 16 mm p < 0.001). Time is the precise measurement: board-to-board SD is about 2 s, so the 66 s gap between 2 and 4 mm is far larger than the noise. So 4 mm is **the best trade-off among the settings we tested**, not a proven optimum: it is as readable as 2 mm within our uncertainty and clearly faster. Finding the true optimum would need more boards and settings between 4 and 8 mm.
 - No board passed our strict rule (all 10 digits correct and mean AI score ≥ 0.9).
 - At 2 and 4 mm, **every mistake was a 1, 6 or 9**. Cause: when the servo lowers the pen, the marker drags sideways and leaves a short dash at the start of each stroke. Inside a 6 or 9 the dash looks like a second loop, so the AI reads an 8. Every board has the same 20 strokes, so this affected all settings equally and the comparison is still fair.
 
 ![Score vs time](docs/Score_vs_time.png)
+
+## Why large radii break the digits
+The radius is applied by the curriculum's `reduceSegment`: walking along each stroke, a point is kept only if it is at least one radius away from the last kept point. The first and last point of every stroke are always kept, and the robot moves in a straight command between kept points. At 3 cm digit height this has two effects as the radius grows:
+
+- **Curves become polygons.** A loop about 2 cm across keeps only about 4–5 points at 16 mm, so a 0, 6 or 9 becomes a rough polygon, and a curve that should touch another stroke in the middle (the stem of a 9, the crossing of a 4) cuts the corner and misses it. This is where the visible gaps come from.
+- **Long moves are less straight.** Each move is two independent motor position loops (one per string). When the two motors do not finish at the same time, the pen path between points bends. Short moves hide this; long moves at large radii show it.
+
+There is no smoothing step in the current code. Better options would be a shape-error simplification (Ramer–Douglas–Peucker: drop a point only if the path stays within a set distance of the original line) and a spline through the kept points with continuous motion. Because the robot currently stops at every kept point, this could also make it faster.
 
 ## Engineering fixes along the way
 | Problem | What we found | Fix |
@@ -54,6 +63,14 @@ A cable-driven drawing robot (Arduino Engineering Kit Rev2) can write numbers on
 | Hand-held photos were all at different angles | No tripod in the lab | Every photo is straightened using the four tape corners (`auto_corners.py`) |
 | Grey ghosting from erasing was read as ink | The adaptive threshold picked up erased marker residue | Ink must also be truly dark (below 60% of the board's median brightness) in `common.py` |
 
+## Safety
+| Hazard | How we controlled it |
+|---|---|
+| 18650 lithium battery (short circuit, overheating) | Battery stays in the kit's holder; switched off whenever the robot is not drawing; never left charging unattended |
+| Motor runaway (a motor spins and unwinds its string) | Happened once from reversed wires. `wiringCheck.m` is run after any wiring change; the battery switch is the emergency stop |
+| Robot falling from the whiteboard | Strings checked on the pulleys before each run; area below the board kept clear |
+| Fingers, hair or sleeves caught in the spools | Hands kept away from the spools and pulleys while the battery is on; the robot is moved by hand only with the battery off |
+
 ## Limitations
 - 3 boards per setting and one digit size (3 cm). The useful quantity is likely the radius relative to digit size (4 mm ≈ 13% of the digit height).
 - The AI score is a proxy for human readability; it was not compared with human readers.
@@ -61,7 +78,7 @@ A cable-driven drawing robot (Arduino Engineering Kit Rev2) can write numbers on
 - The robot draws the 20 strokes in the order the curriculum's image-tracing function finds them (left to right by column), not digit by digit. Several digits are split into 2–4 pieces, and the middle bar of the 8 is drawn last. Each extra piece adds a pen-down (and a servo dash) plus pen-up travel. The simulator shows an idealized version: digits in order, with straight moves.
 
 ## Next steps
-Fix the servo pen-down drag, reorder the strokes digit by digit (nearest-first) and join small pieces to cut travel time and pen-downs, test 6 mm, and compare the AI with human readers.
+Fix the servo pen-down drag, replace the distance-based simplification with shape-error simplification plus spline smoothing, reorder the strokes digit by digit (nearest-first) and join small pieces to cut travel time and pen-downs, test 6 mm, and compare the AI with human readers.
 
 ## Repository
 ```

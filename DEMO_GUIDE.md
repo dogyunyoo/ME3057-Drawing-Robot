@@ -8,6 +8,13 @@ The robot draws the digits 0–9 on the whiteboard (about 2.5 min at the default
 - The `matlab` folder from this repository
 - A USB cable and a charged 18650 battery in the robot
 
+## Safety (read first)
+- **The battery switch is the emergency stop.** If anything moves unexpectedly, switch the battery off.
+- Keep **fingers, hair and sleeves away from the spools and pulleys** while the battery is on. Move the robot by hand only with the battery off.
+- The robot uses an **18650 lithium battery**: keep it in its holder, switch it off after the demo, and do not leave it charging unattended. If it is hot, swollen or damaged, do not use it.
+- Check that **both strings sit on their pulleys** before each run and keep the area below the board clear, in case the robot falls.
+- After touching any motor wires, run `wiringCheck` before drawing (reversed wires make a motor run away).
+
 ## Setup (once per laptop)
 1. **Install the add-ons** (MATLAB → Home → Add-Ons → Get Add-Ons):
    - **MATLAB Support Package for Arduino Hardware**
@@ -18,11 +25,11 @@ The robot draws the digits 0–9 on the whiteboard (about 2.5 min at the default
    - In *Select libraries to be included in the server*, make sure **MotorCarrier** is checked (the motors, encoders and servo all go through it). Leave the default libraries checked too.
    - Click **Program** and wait for it to finish, then test the connection.
    You only need to do this again if you change the connection type or the libraries. If MATLAB later says "Cannot detect Arduino hardware", run `arduinosetup` again.
-3. Add the Drawing Robot curriculum folder to the MATLAB path, for example:
+3. **Zip package: skip this step.** The few curriculum functions the code needs are already in its `matlab` folder (listed in `CURRICULUM_FILES.txt`). **GitHub version only:** add the Drawing Robot curriculum folder to the MATLAB path, for example:
    ```matlab
    addpath(genpath('C:\ProgramData\MATLAB\SupportPackages\R2025b\3P.instrset\aekrev2projectfiles.instrset\DrawingRobot'))
    ```
-4. Set MATLAB's current folder to this repository's `matlab` folder.
+4. Set MATLAB's current folder to the `matlab` folder.
 
 ## Before the first run: check the geometry (important)
 The code computes every move from three measured lengths. If they do not match the real setup, the digits come out distorted, or the robot pulls the strings too far.
@@ -96,7 +103,8 @@ A good classroom sequence: draw 16 mm first (fast but unreadable), then 4 mm (fa
 | `runExperiment.m` | The recorded 12-board experiment with logging | **Not needed for the demo.** It writes to `trial_log.csv`, which holds our results |
 
 ## Scoring a board with the AI (optional)
-The Python code reads a photo of the board and scores each digit (`python` folder, Python 3.10+).
+The Python code reads a photo of the board and scores each digit (`python` folder, Python 3.10+). Run the commands below from inside the `python` folder.
+
 1. `pip install -r requirements.txt` (once)
 2. Take a photo of the board from the front with all four tape corners visible, and save it in `python/data/photos/` with a name like `R04_T4.jpg` (R + radius + _T + any number).
 3. Find the tape corners: `python auto_corners.py data/photos --width_mm 273 --height_mm 193.5` (inner tape frame size in mm). If a photo fails, click its corners with `python calibrate_camera.py data/photos --width_mm 273 --height_mm 193.5`.
