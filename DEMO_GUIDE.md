@@ -27,7 +27,8 @@ The robot draws the digits 0–9 on the whiteboard (about 2.5 min at the default
    You only need to do this again if you change the connection type or the libraries. If MATLAB later says "Cannot detect Arduino hardware", run `arduinosetup` again.
 3. **Zip package: skip this step.** The few curriculum functions the code needs are already in its `matlab` folder (listed in `CURRICULUM_FILES.txt`). **GitHub version only:** add the Drawing Robot curriculum folder to the MATLAB path, for example:
    ```matlab
-   addpath(genpath('C:\ProgramData\MATLAB\SupportPackages\R2025b\3P.instrset\aekrev2projectfiles.instrset\DrawingRobot'))
+   p = 'C:\ProgramData\MATLAB\SupportPackages\R2025b\3P.instrset\';
+   addpath(genpath([p 'aekrev2projectfiles.instrset\DrawingRobot']))
    ```
 4. Set MATLAB's current folder to the `matlab` folder.
 
